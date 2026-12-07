@@ -1,0 +1,286 @@
+<Window x:Class="PCL2DownloadPatcher.Gui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PCL2 游戏下载功能恢复补丁"
+        Width="740"
+        Height="700"
+        MinWidth="660"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop"
+        Background="{StaticResource AppBackgroundBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        Loaded="Window_Loaded">
+    <Grid Margin="18,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶部标题栏与动态状态徽章 -->
+        <Grid Grid.Row="0" Margin="2,0,2,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="PCL2 游戏下载功能恢复补丁"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBlock Text="基于 PCL2 2.99.1.x HasDeveloperKey 原地 IL 修补（保留签名之外全部原有逻辑与资源）"
+                           FontSize="12"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           Margin="0,4,0,0" />
+            </StackPanel>
+            <Border x:Name="BadgeStatus"
+                    Grid.Column="1"
+                    Background="#E2E8F0"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="14,6"
+                    VerticalAlignment="Center">
+                <TextBlock x:Name="TxtStatusBadge"
+                           Text="等待检测"
+                           FontSize="12.5"
+                           FontWeight="SemiBold"
+                           Foreground="#475569" />
+            </Border>
+        </Grid>
+
+        <!-- 卡片 1：目标程序选择 -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="目标程序"
+                               Style="{StaticResource SectionTitleStyle}"
+                               Margin="0" />
+                    <TextBlock Grid.Column="1"
+                               Text="支持直接将 Plain Craft Launcher 2.exe 或所在文件夹拖入窗口"
+                               FontSize="11.5"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               VerticalAlignment="Center" />
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="TxtTargetPath"
+                             Grid.Column="0"
+                             Style="{StaticResource InputTextBoxStyle}"
+                             KeyDown="TxtTargetPath_KeyDown" />
+                    <Button x:Name="BtnBrowseFile"
+                            Grid.Column="1"
+                            Content="选择文件"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="8,0,0,0"
+                            Click="BtnBrowseFile_Click" />
+                    <Button x:Name="BtnBrowseFolder"
+                            Grid.Column="2"
+                            Content="选择目录"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="6,0,0,0"
+                            Click="BtnBrowseFolder_Click" />
+                    <Button x:Name="BtnRecheck"
+                            Grid.Column="3"
+                            Content="重新检测"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="6,0,0,0"
+                            Click="BtnRecheck_Click" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 卡片 2：检测详情与受限调用点 -->
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <TextBlock Text="检测详情与受限调用点" Style="{StaticResource SectionTitleStyle}" />
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="82" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="82" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="24" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="文件版本：" Style="{StaticResource MetaLabelStyle}" />
+                    <TextBlock x:Name="TxtFileVersion" Grid.Row="0" Grid.Column="1" Text="-" Style="{StaticResource MetaValueStyle}" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="文件大小：" Style="{StaticResource MetaLabelStyle}" />
+                    <TextBlock x:Name="TxtFileSize" Grid.Row="0" Grid.Column="3" Text="-" Style="{StaticResource MetaValueStyle}" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="备份状态：" Style="{StaticResource MetaLabelStyle}" />
+                    <TextBlock x:Name="TxtBackupState" Grid.Row="1" Grid.Column="1" Text="-" Style="{StaticResource MetaValueStyle}" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="自动更新：" Style="{StaticResource MetaLabelStyle}" />
+                    <TextBlock x:Name="TxtUpdateState" Grid.Row="1" Grid.Column="3" Text="-" Style="{StaticResource MetaValueStyle}" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="下载开关：" Style="{StaticResource MetaLabelStyle}" />
+                    <TextBlock x:Name="TxtDownloadGate" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Text="-" Style="{StaticResource MetaValueStyle}" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="SHA-256：" Style="{StaticResource MetaLabelStyle}" />
+                    <TextBox x:Name="TxtSha256" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Text="-" Style="{StaticResource ReadOnlyTextBoxStyle}" />
+                </Grid>
+
+                <TextBlock x:Name="TxtDiagnostic"
+                           Text="请选择或拖入目标 PCL2 程序或所在目录。"
+                           FontSize="12"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,8" />
+
+                <Border Background="#F8FAFC"
+                        BorderBrush="#E2E8F0"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="10,8">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtCallersHeader"
+                                   Text="关联调用点（0 处）"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   Margin="0,0,0,4" />
+                        <ItemsControl x:Name="ListCallers" MaxHeight="104">
+                            <ItemsControl.Template>
+                                <ControlTemplate TargetType="ItemsControl">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </ControlTemplate>
+                            </ItemsControl.Template>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,1.5">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="• "
+                                                   FontSize="11.5"
+                                                   Foreground="{StaticResource AccentBrush}" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding}"
+                                                   FontFamily="Consolas, Microsoft YaHei UI"
+                                                   FontSize="11.5"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- 卡片 3：补丁选项与操作按钮 -->
+        <Border Grid.Row="3" Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <TextBlock Text="补丁选项与操作" Style="{StaticResource SectionTitleStyle}" />
+
+                <StackPanel Margin="0,0,0,12">
+                    <CheckBox x:Name="ChkCreateBackup"
+                              Content="修补前自动创建原始备份 (.bak)（若已存在则保留最初备份不被覆盖）"
+                              IsChecked="True"
+                              Margin="0,0,0,6" />
+                    <CheckBox x:Name="ChkDisableUpdate"
+                              Content="同时禁用自动/静默更新 (ModSecret.UpdateStart -> ret，防止官方更新后补丁失效)"
+                              IsChecked="False"
+                              Checked="ChkDisableUpdate_Changed"
+                              Unchecked="ChkDisableUpdate_Changed" />
+                </StackPanel>
+
+                <WrapPanel Orientation="Horizontal">
+                    <Button x:Name="BtnApplyPatch"
+                            Content="应用补丁（恢复下载）"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            IsEnabled="False"
+                            Margin="0,0,8,0"
+                            Click="BtnApplyPatch_Click" />
+                    <Button x:Name="BtnRestore"
+                            Content="从备份还原"
+                            Style="{StaticResource DangerButtonStyle}"
+                            IsEnabled="False"
+                            Margin="0,0,8,0"
+                            Click="BtnRestore_Click" />
+                    <Button x:Name="BtnOpenFolder"
+                            Content="打开目录"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            IsEnabled="False"
+                            Margin="0,0,8,0"
+                            Click="BtnOpenFolder_Click" />
+                    <Button x:Name="BtnLaunchPcl"
+                            Content="启动 PCL2"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            IsEnabled="False"
+                            Click="BtnLaunchPcl_Click" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 卡片 4：执行日志 -->
+        <Border Grid.Row="4" Style="{StaticResource CardStyle}" Margin="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="执行日志"
+                               Style="{StaticResource SectionTitleStyle}"
+                               Margin="0" />
+                    <Button x:Name="BtnClearLog"
+                            Grid.Column="1"
+                            Content="清空日志"
+                            Height="24"
+                            Padding="10,0"
+                            FontSize="11.5"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Click="BtnClearLog_Click" />
+                </Grid>
+                <TextBox x:Name="TxtLog"
+                         Grid.Row="1"
+                         IsReadOnly="True"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         FontFamily="Consolas, Microsoft YaHei UI"
+                         FontSize="11.5"
+                         Background="#0F172A"
+                         Foreground="#E2E8F0"
+                         BorderBrush="#1E293B"
+                         BorderThickness="1"
+                         Padding="10,8" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
